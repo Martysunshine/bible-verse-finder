@@ -1,0 +1,135 @@
+{
+ "embeddingModel": "sentence-transformers/all-MiniLM-L6-v2",
+ "dim": 384,
+ "traditions": [
+  {
+   "id": "gita",
+   "name": "Bhagavad Gita",
+   "faith": "Hinduism",
+   "edition": "Sanskrit with Hindi and English renderings",
+   "credit": "Bhagavad Gita, 700 verses. See SOURCES.md for what is known about this edition.",
+   "layers": [
+    {
+     "key": "sanskrit",
+     "label": "Sanskrit",
+     "lang": "sa",
+     "dir": "ltr"
+    },
+    {
+     "key": "hindi",
+     "label": "Hindi",
+     "lang": "hi",
+     "dir": "ltr"
+    }
+   ],
+   "verses": 700,
+   "emb": {
+    "file": "gita/emb.7c7e508a.i8.bin",
+    "bytes": 268800,
+    "dtype": "int8",
+    "scale": 532.8378247443492
+   },
+   "meta": {
+    "file": "gita/meta.440105c1.json",
+    "bytes": 671510
+   }
+  },
+  {
+   "id": "bible",
+   "name": "Bible",
+   "faith": "Christianity",
+   "edition": "King James Version",
+   "credit": "King James Version (1611, standard text of 1769).",
+   "layers": [],
+   "verses": 31102,
+   "emb": {
+    "file": "bible/emb.d13fd845.i8.bin",
+    "bytes": 11943168,
+    "dtype": "int8",
+    "scale": 469.812624993771
+   },
+   "meta": {
+    "file": "bible/meta.a63795ce.json",
+    "bytes": 4698021
+   }
+  },
+  {
+   "id": "dhammapada",
+   "name": "Dhammapada",
+   "faith": "Buddhism",
+   "edition": "Pali with an English rendering",
+   "credit": "Dhammapada, 423 verses. See SOURCES.md for what is known about this edition.",
+   "layers": [
+    {
+     "key": "pali",
+     "label": "Pali",
+     "lang": "pi",
+     "dir": "ltr"
+    }
+   ],
+   "verses": 423,
+   "emb": {
+    "file": "dhammapada/emb.3f762870.i8.bin",
+    "bytes": 162432,
+    "dtype": "int8",
+    "scale": 533.5848694950436
+   },
+   "meta": {
+    "file": "dhammapada/meta.1a5dc2b8.json",
+    "bytes": 120129
+   }
+  },
+  {
+   "id": "quran",
+   "name": "Quran",
+   "faith": "Islam",
+   "edition": "Arabic with an English rendering",
+   "credit": "Quran, 6,236 verses. See SOURCES.md for what is known about this edition.",
+   "layers": [
+    {
+     "key": "arabic",
+     "label": "Arabic",
+     "lang": "ar",
+     "dir": "rtl"
+    }
+   ],
+   "verses": 6236,
+   "emb": {
+    "file": "quran/emb.ce45576d.i8.bin",
+    "bytes": 2394624,
+    "dtype": "int8",
+    "scale": 475.37009001483756
+   },
+   "meta": {
+    "file": "quran/meta.1bb812e2.json",
+    "bytes": 2218192
+   }
+  },
+  {
+   "id": "tanakh",
+   "name": "Tanakh",
+   "faith": "Judaism",
+   "edition": "Hebrew with an English rendering",
+   "credit": "Tanakh (Hebrew Bible), 39 books. See SOURCES.md for what is known about this edition.",
+   "layers": [
+    {
+     "key": "hebrew",
+     "label": "Hebrew",
+     "lang": "he",
+     "dir": "rtl"
+    }
+   ],
+   "verses": 23200,
+   "emb": {
+    "file": "tanakh/emb.c38cbc0f.i8.bin",
+    "bytes": 8908800,
+    "dtype": "int8",
+    "scale": 434.4910751883241
+   },
+   "meta": {
+    "file": "tanakh/meta.b50adef4.json",
+    "bytes": 8496759
+   }
+  }
+ ]
+}
