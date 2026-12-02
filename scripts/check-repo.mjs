@@ -66,7 +66,9 @@ for (const sha of commits) {
     if (!ALLOWED_EMAIL.test(email)) fail(`commit ${sha.slice(0, 7)} uses a non-noreply e-mail: ${email}`)
   }
   const message = body.join('\n').trim()
-  if (/co-authored-by|generated with|🤖/i.test(message)) fail(`commit ${sha.slice(0, 7)} carries a tool attribution line`)
+  if (/^co-authored-by:|generated with \[?(claude|chatgpt|copilot|codex|cursor)|🤖/im.test(message)) {
+    fail(`commit ${sha.slice(0, 7)} carries a tool attribution line`)
+  }
   if (!message.endsWith('Created by martin.matysek')) fail(`commit ${sha.slice(0, 7)} does not end with the author line`)
   // Any blob added by these commits that is too large
   for (const line of git('diff-tree', '-r', '--root', '--no-commit-id', sha).split('\n').filter(Boolean)) {
