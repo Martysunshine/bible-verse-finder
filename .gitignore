@@ -1,9 +1,27 @@
+# Dependencies
 node_modules/
 .venv/
+venv/
+
+# Python
 __pycache__/
 *.pyc
-backend/data/verses.npy
-backend/data/meta.json
-frontend/node_modules/
-frontend/dist/
-.env.local
+
+# Generated search data (rebuilt by `npm run setup` / `npm run build:data`)
+backend/data/
+frontend/public/data/
+
+# Build output
+dist/
+
+# Local environment files and tool output
+.env
+.env.*
+!.env.example
+.cybermat/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

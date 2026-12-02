@@ -1,0 +1,13 @@
+# Source files: LF in the repository on every platform
+* text=auto eol=lf
+
+# Scripture source files are kept byte-for-byte as received
+texts/** -text
+
+# Binary assets
+*.npy binary
+*.bin binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
