@@ -67,6 +67,13 @@ class Sources(unittest.TestCase):
         for r in get("tanakh").load():
             self.assertNotIn("{", r["text"] + r["hebrew"])
 
+    def test_no_literal_escape_sequences_reach_the_reader(self):
+        for tid in TRADITIONS:
+            for r in get(tid).load():
+                for value in r.values():
+                    if isinstance(value, str):
+                        self.assertNotIn("\\u", value, f"{tid} {r['ref']}")
+
 
 if __name__ == "__main__":
     unittest.main()

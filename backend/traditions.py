@@ -161,6 +161,13 @@ def load_tanakh(path: Path) -> list[dict]:
 
 
 _GITA_VERSE = re.compile(r"(\d+)\.(\d+)")
+# A few Sanskrit verses in the source carry the zero-width non-joiner as the literal
+# six characters "‌" instead of the character itself.
+_LITERAL_ZW = re.compile(r"\\u(200[cd])")
+
+
+def _fix_zero_width(text: str) -> str:
+    return _LITERAL_ZW.sub(lambda m: chr(int(m.group(1), 16)), text)
 
 
 def load_gita(path: Path) -> list[dict]:
@@ -183,7 +190,7 @@ def load_gita(path: Path) -> list[dict]:
                 "ref": f"Bhagavad Gita {chapter}.{verse}",
                 "title": (row.get("Title") or "").strip(),
                 "text": english,
-                "sanskrit": (row.get("Sanskrit Anuvad") or "").strip(),
+                "sanskrit": _fix_zero_width((row.get("Sanskrit Anuvad") or "").strip()),
                 "hindi": (row.get("Hindi Anuvad") or "").strip(),
             })
     return out
