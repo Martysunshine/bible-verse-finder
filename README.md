@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/readme/hero.png" alt="Verse Finder: five open books in soft morning light" width="100%">
+  <img src="assets/readme/hero.jpg" alt="Five open books side by side on a wooden table in soft morning light" width="100%">
 </p>
 
 <h1 align="center">Verse Finder</h1>
@@ -32,6 +32,21 @@ text you choose, with the original language next to the English where the source
 - **No AI chat, no paid API, no account.** It is a similarity search: it shows passages as they
   are, without commentary or generated text.
 - **Runs locally too.** A FastAPI backend with the same search, for development or self-hosting.
+
+## The five texts
+
+<table>
+  <tr>
+    <td align="center" width="20%"><img src="assets/readme/tile-gita.jpg" alt="A pink lotus floating in a stone bowl beside a small oil lamp" width="150"><br><b>Bhagavad Gita</b><br><sub>Hinduism · 700 verses<br>Sanskrit, Hindi, English</sub></td>
+    <td align="center" width="20%"><img src="assets/readme/tile-bible.jpg" alt="A worn leather-bound book with a ribbon bookmark beside a beeswax candle" width="150"><br><b>Bible</b><br><sub>Christianity · 31,102 verses<br>King James Version</sub></td>
+    <td align="center" width="20%"><img src="assets/readme/tile-dhammapada.jpg" alt="A heart-shaped bodhi leaf resting on a river stone" width="150"><br><b>Dhammapada</b><br><sub>Buddhism · 423 verses<br>Pali, English</sub></td>
+    <td align="center" width="20%"><img src="assets/readme/tile-quran.jpg" alt="A closed book wrapped in green cloth on a carved wooden book stand" width="150"><br><b>Quran</b><br><sub>Islam · 6,236 verses<br>Arabic, English</sub></td>
+    <td align="center" width="20%"><img src="assets/readme/tile-tanakh.jpg" alt="A parchment scroll on wooden rollers beside a pomegranate" width="150"><br><b>Tanakh</b><br><sub>Judaism · 23,200 verses<br>Hebrew, English</sub></td>
+  </tr>
+</table>
+
+Listed alphabetically; none is the default. Where each edition comes from, and what is known about
+its rights, is in [SOURCES.md](SOURCES.md).
 
 <p align="center">
   <img src="assets/readme/screenshot-mobile.png" alt="Verse Finder on a phone in dark mode, showing a Quran verse in Arabic and English" width="32%">
@@ -147,3 +162,7 @@ Once, in the repository settings: **Settings → Pages → Build and deployment 
 The code is released under the [MIT licence](LICENSE). The scripture texts are not covered by it:
 see [SOURCES.md](SOURCES.md) for what is known about each edition and its rights. Third-party
 software and models are listed in [NOTICE](NOTICE).
+
+The illustrations in `assets/readme/` were generated for this project with Higgsfield and contain
+no text, people or depictions of the divine. `assets/readme/social-preview.jpg` is sized for
+GitHub's social preview (Settings → General → Social preview).
