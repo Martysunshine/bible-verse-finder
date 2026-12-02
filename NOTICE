@@ -1,0 +1,23 @@
+Verse Finder
+Copyright (c) 2025-2026 Martysunshine. Code licensed under the MIT License (see LICENSE).
+
+The scripture texts in texts/ are not covered by that licence; see SOURCES.md.
+
+This project uses the following third-party works. They are not part of this
+repository; they are downloaded by the package managers or by the browser.
+
+Models
+- sentence-transformers/all-MiniLM-L6-v2 (Apache-2.0), used by the Python backend.
+- Xenova/all-MiniLM-L6-v2 (Apache-2.0), ONNX export of the same model, used in the browser.
+- cross-encoder/ms-marco-MiniLM-L-6-v2 (Apache-2.0), optional re-ranker (ENABLE_RERANKER=1).
+
+Python packages (backend/requirements.txt)
+- FastAPI (MIT), Uvicorn (BSD-3-Clause), NumPy (BSD-3-Clause),
+  sentence-transformers (Apache-2.0) and its dependencies, including PyTorch (BSD-3-Clause)
+  and Hugging Face Transformers (Apache-2.0).
+
+JavaScript packages (frontend/package.json)
+- @huggingface/transformers, Transformers.js (Apache-2.0)
+- onnxruntime-web (MIT), shipped with the browser version as a WebAssembly file
+- React and React DOM (MIT)
+- Vite and @vitejs/plugin-react (MIT), build tools only
