@@ -1,105 +1,149 @@
-BibleVerse Finder
-=================
+<p align="center">
+  <img src="assets/readme/hero.png" alt="Verse Finder: five open books in soft morning light" width="100%">
+</p>
 
-Given a 10+ word description, this app suggests 3–5 relevant Bible passages using local Sentence-Transformers embeddings and an optional Cross-Encoder reranker. No paid APIs.
+<h1 align="center">Verse Finder</h1>
 
-Quickstart
-----------
+<p align="center">
+  Describe what is on your mind in your own words, and find passages that speak to it in the
+  <b>Bible</b>, the <b>Quran</b>, the <b>Tanakh</b>, the <b>Bhagavad Gita</b> and the <b>Dhammapada</b>.
+  <br>Search by meaning, not by keyword. Runs entirely in your browser.
+</p>
+
+<p align="center">
+  <a href="https://martysunshine.github.io/bible-verse-finder/"><b>Try it in your browser →</b></a>
+</p>
+
+<p align="center">
+  <img src="assets/readme/screenshot-desktop.png" alt="Verse Finder showing Psalms 23:1 in Hebrew and English as the top result for a description about the Lord as a shepherd" width="80%">
+</p>
+
+## What it does
+
+You write ten or more words about a situation, a feeling or a question, for example
+*"I lost someone I love and I am grieving, and I am looking for words of comfort."*
+Verse Finder returns the three passages whose meaning is closest to what you wrote, from the
+text you choose, with the original language next to the English where the source has it.
+
+- **Five texts, 61,661 verses.** King James Bible, Quran (Arabic and English), Tanakh (Hebrew
+  and English), Bhagavad Gita (Sanskrit, Hindi and English) and Dhammapada (Pali and English).
+- **Private by design.** The browser version downloads the texts and a small language model
+  once, then searches on your device. Your description is never sent anywhere.
+- **No AI chat, no paid API, no account.** It is a similarity search: it shows passages as they
+  are, without commentary or generated text.
+- **Runs locally too.** A FastAPI backend with the same search, for development or self-hosting.
+
+<p align="center">
+  <img src="assets/readme/screenshot-mobile.png" alt="Verse Finder on a phone in dark mode, showing a Quran verse in Arabic and English" width="32%">
+</p>
+
+## How it works
+
+1. Every verse's English text was turned into a 384-number "meaning vector" with the
+   [all-MiniLM-L6-v2](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2) sentence model.
+2. Your description goes through the same model.
+3. The verses whose vectors point in the most similar direction (highest cosine similarity) are
+   shown, with a short note on the words they share with your description.
+
+There are two ways to run the same search:
+
+| | Browser version (GitHub Pages) | Local backend |
+|---|---|---|
+| Where the search runs | In a Web Worker in your browser ([Transformers.js](https://github.com/huggingface/transformers.js)) | Python, FastAPI, sentence-transformers |
+| First load | Model 23 MB (or 90 MB "Exact") + the chosen text, 0.3 to 17 MB | Python packages and model, once |
+| Data | Verse vectors stored as int8 (24 MB for all five texts) | float32 |
+| Agreement with the backend | Same top passage in 83% of our test searches (95% with "Exact"); same top-3 in 89% (98%) | reference |
+
+The agreement figures come from `npm run parity`, which runs 65 fixed searches through the browser
+code and compares them with the backend's answers in `backend/tests/golden.json`.
+
+## Run it on your computer
+
+You need **Node.js 18+** and **Python 3.10+**.
 
 ```bash
-npm install
+git clone https://github.com/Martysunshine/bible-verse-finder.git
+cd bible-verse-finder
 npm run dev
 ```
 
-That’s it. On first run the setup script will:
-1. Create a Python virtual environment (`.venv`)
-2. Install pip dependencies (`backend/requirements.txt`)
-3. Build verse embeddings (downloads models — may take a few minutes the first time)
-4. Install frontend npm packages
+The first run creates a Python virtual environment, installs the packages, downloads the model
+and builds the search index for all five texts (a few minutes). Then it starts:
 
-Once ready, both servers start concurrently:
-- **API** → http://localhost:8000
-- **UI**  → http://localhost:5173
+- the web UI at http://localhost:5173
+- the API at http://localhost:8000
 
-Open http://localhost:5173, enter 10+ words, click **Suggest Passages**.
+To run the browser-only version locally instead: `npm run dev:web`, then open
+http://localhost:5173/bible-verse-finder/.
 
-### Manual setup (optional)
+### Commands
 
-```pwsh
-# Backend
-python -m venv .venv
-. .\.venv\Scripts\Activate.ps1
-pip install -r backend\requirements.txt
-python backend\prepare_bible.py
-python -m uvicorn backend.app:app --host 127.0.0.1 --port 8000
+| Command | What it does |
+|---|---|
+| `npm run dev` | Set up everything on first run, then start the API and the web UI |
+| `npm run dev:web` | Start the browser-only version (no Python server needed after the data is built) |
+| `npm test` | Backend tests, including the comparison with the original apps' answers |
+| `npm run build:data` | Rebuild the search index and export the browser data |
+| `npm run build:pages` | Build the browser version into `frontend/dist` |
+| `npm run preview:pages` | Serve that build at http://localhost:4173/bible-verse-finder/ |
+| `npm run parity` | Compare the browser engine with the backend (prints the agreement figures) |
+| `npm run check:repo` | Pre-push check: no secrets, local paths, large files or generated data in git |
 
-# Frontend (new terminal)
-cd frontend
-npm install
-npm run dev
+### API
+
+| Endpoint | |
+|---|---|
+| `GET /health` | `{ ok, verses, collections, reranker }` |
+| `GET /traditions` | The five texts with their languages and verse counts |
+| `POST /recommend/{id}` | `{ text, k = 3, candidates = 40 }` → `{ tradition, query, results: [{ ref, book, chapter, verse, title, text, layers, score, why }] }`. `id` is `bible`, `quran`, `tanakh`, `gita` or `dhammapada`. |
+| `POST /recommend` | Same, for the Bible (kept from the first version) |
+
+Environment variables: `ENABLE_RERANKER=1` re-ranks the candidates with a cross-encoder
+(slower, sometimes better for long descriptions); `AUTO_BUILD_EMBEDS=0` stops the API from
+building a missing index at startup.
+
+## Project structure
+
+```
+backend/
+  app.py            FastAPI app
+  traditions.py     the five texts: where they are and how to read them
+  search.py         word rules, keywords, top-k search
+  index.py          builds and loads the search index (backend/data/, generated)
+  prepare.py        python -m backend.prepare [--tradition id] [--force] [--web]
+  export_web.py     compact int8 data for the browser (frontend/public/data/, generated)
+  tests/            unit tests and golden.json
+frontend/
+  src/App.jsx       the page
+  src/engine/       the two engines: backend client and in-browser Web Worker
+  src/lib/          search, word rules and model loading shared with the parity test
+  scripts/parity.mjs
+texts/              the five source texts, exactly as received (see SOURCES.md)
+scripts/            setup, publishing and the pre-push check
 ```
 
-Prerequisites
--------------
+## Publishing the browser version
 
-- Python 3.10+ (3.11/3.12/3.13 OK)
-- Node 18+
+The demo is served by GitHub Pages from the `gh-pages` branch. There is no CI: the site is built
+on your machine and committed to that branch.
 
-Project structure
------------------
-
-```
-bible-verse-finder/
-├─ package.json               # Root: npm run dev starts everything
-├─ scripts/
-│  ├─ setup.js               # Auto-creates venv, installs deps, builds embeds
-│  └─ start-backend.js       # Launches uvicorn from the venv
-├─ backend/
-│  ├─ app.py                 # FastAPI app (GET /, /health, POST /recommend)
-│  ├─ prepare_bible.py       # Build embeddings from CSV (runs once)
-│  ├─ requirements.txt
-│  ├─ smoke_test.py          # Quick local test for recommend()
-│  ├─ test_api.py            # Tiny HTTP test for running server
-│  └─ data/
-│     ├─ bible_sample.csv    # small CSV to start
-│     ├─ bible_full.csv      # full KJV CSV (book,chapter,verse,text)
-│     ├─ verses.npy          # auto-generated embeddings
-│     └─ meta.json           # verse metadata (book/chapter/verse/text)
-└─ frontend/
-   ├─ index.html
-   ├─ vite.config.js          # Proxies /recommend, /health to backend
-   ├─ package.json
-   └─ src/
-      ├─ main.jsx
-      └─ App.jsx
+```bash
+node scripts/publish-pages.mjs          # build and commit to gh-pages (in ../bible-verse-finder-pages)
+node scripts/publish-pages.mjs --push   # same, then push
 ```
 
-API reference
--------------
+Once, in the repository settings: **Settings → Pages → Build and deployment → Deploy from a branch
+→ `gh-pages` / `(root)`**.
 
-- GET `/` → basic info
-- GET `/health` → `{ ok, verses, reranker }`
-- POST `/recommend`
-  - Request: `{ text: string, k?: number (default 3), candidates?: number (default 40) }`
-  - Response: `{ query, results: [{ book, chapter, verse, text, score, why }] }`
+## Limits
 
-Swap in the full Bible
-----------------------
+- The search reads the **English** translations, so descriptions in English work best.
+- It finds passages with similar **wording and meaning**; it does not understand context, tradition
+  or interpretation. The results are a starting point for reading, not religious guidance.
+- Scores are only comparable within one text, not between texts.
 
-1. Replace `backend/data/bible_sample.csv` with a full CSV (columns: `book,chapter,verse,text`).
-2. Delete `backend/data/verses.npy` and `backend/data/meta.json`.
-3. Run `npm run dev` again — embeddings rebuild automatically.
+## Texts and licence
 
-Troubleshooting
----------------
-
-- **“Failed to fetch” in the UI** — Ensure backend is running; the Vite proxy forwards `/recommend` to port 8000.
-- **400 “Please enter at least 10 words”** — Provide more context in your description.
-- **Slow first run** — Models download on first use; embeddings build can take a few minutes.
-
-Notes
------
-
-- Works offline after first model download and embedding build.
-- Optional reranker (Cross-Encoder) loads automatically if available.
-- To index paragraphs instead of verses, preprocess the CSV to paragraph rows and re-run `prepare_bible.py`.
+The code is released under the [MIT licence](LICENSE). The scripture texts are not covered by it:
+see [SOURCES.md](SOURCES.md) for what is known about each edition and its rights. Third-party
+software and models are listed in [NOTICE](NOTICE).
