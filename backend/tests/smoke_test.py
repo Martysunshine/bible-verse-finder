@@ -1,15 +1,13 @@
-"""
-Quick smoke test: import recommend() and run a sample query, printing top results.
-Run with the project venv (example):
+"""Quick manual check: run one description through every collection and print the top verses.
 
-    C:/Users/marti/Documents/GitHub/bible-verse-finder/.venv/Scripts/python.exe backend/smoke_test.py
-
-(Forward slashes used above to avoid backslash escape issues in docstring.)
+    python -m backend.tests.smoke_test            (from the repository root, with the venv)
+    python -m backend.tests.smoke_test quran      (one collection)
 """
 from __future__ import annotations
 
-from app import recommend, RecommendReq
+import sys
 
+from backend.app import INDEXES, find
 
 SAMPLE = (
     "Yesterday I had a dream about sunshine and a ship full of animals like Noah's ark, "
@@ -17,15 +15,15 @@ SAMPLE = (
 )
 
 
-def main():
-    req = RecommendReq(text=SAMPLE, k=3)
-    res = recommend(req)
-    print(f"OK results: {len(res.results)}\n")
-    for r in res.results:
-        print(f"{r.book} {r.chapter}:{r.verse} | {r.score:.3f} | {r.why}")
-        print(r.text)
+def main(argv: list[str]) -> None:
+    wanted = argv or list(INDEXES)
+    for tid in wanted:
+        print(f"== {tid}")
+        for r in find(tid, SAMPLE):
+            print(f"{r['ref']} | {r['score']:.3f} | {r['why']}")
+            print(f"   {r['text']}")
         print()
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])
